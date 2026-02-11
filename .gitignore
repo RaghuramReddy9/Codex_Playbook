@@ -1,0 +1,45 @@
+# OS files
+.DS_Store
+Thumbs.db
+
+# Editors and IDEs
+.idea/
+.vscode/
+*.swp
+*.swo
+*~
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.venv/
+venv/
+
+# Node and frontend
+node_modules/
+dist/
+build/
+coverage/
+
+# Temporary logs and artifacts
+*.log
+.tmp/
+tmp/
+
+# Codex local runtime noise
+.codex/cache/
+.codex/tmp/
+.codex/sessions/
+.codex/state/*.local.*
+
+# Keep personal operating memory local (not committed)
+.codex/state/STATE.json
+.codex/state/TODO.md
+.codex/state/DECISIONS.md
+.codex/state/SESSION_LOG.md
+.codex/state/HANDOFF.md
+
+# Keep folder and templates tracked
+!.codex/state/
+!.codex/state/README.md

@@ -1,0 +1,53 @@
+name: Docs Check
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+jobs:
+  docs-check:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Validate Markdown File Presence
+        run: |
+          test -f README.md
+          test -d docs
+          test -d prompts
+          test -d .codex
+
+      - name: Validate Relative Markdown Links
+        shell: bash
+        run: |
+          set -euo pipefail
+          fail=0
+          while IFS= read -r f; do
+            while IFS= read -r full; do
+              target=$(echo "$full" | sed -E 's/.*\]\(([^)#]+).*/\1/')
+              case "$target" in
+                http*|mailto:*|\#*|"") continue ;;
+              esac
+              path="$(dirname "$f")/$target"
+              if [ ! -e "$path" ]; then
+                echo "BROKEN LINK: $f -> $target"
+                fail=1
+              fi
+            done < <(grep -oE '\[[^]]+\]\([^)]+\)' "$f" || true)
+          done < <(find . -type f -name '*.md')
+
+          if [ "$fail" -ne 0 ]; then
+            echo "Markdown link validation failed."
+            exit 1
+          fi
+
+      - name: Check for obvious secret patterns
+        shell: bash
+        run: |
+          set -euo pipefail
+          if grep -RInE "AKIA[0-9A-Z]{16}|ghp_[A-Za-z0-9]{36}|AIza[0-9A-Za-z_-]{35}|-----BEGIN (RSA|EC|OPENSSH|PRIVATE KEY)-----" .; then
+            echo "Potential secret pattern found."
+            exit 1
+          fi
